@@ -100,7 +100,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 // ====== RÉGLAGES ======
 // Mail qui reçoit les réponses. Après activation de FormSubmit, le remplacer par le code (alias) fourni,
 // pour que l'adresse ne soit plus visible dans le code de la page.
-const DESTINATAIRE = "travaux29@noba-btp.fr";
+const DESTINATAIRE = "martin.prqs@gmail.com";
 const ENVOI_URL = "https://formsubmit.co/ajax/" + DESTINATAIRE;
 // Dans Claude ou ouvert depuis un simple fichier, la page reste en aperçu : rien n'est envoyé.
 const APERCU = !!window.claude || !/^https?:$/.test(location.protocol) || /claude/.test(location.hostname);
@@ -189,16 +189,17 @@ $("envoyer").onclick=async()=>{
   }
   const recap=texte();
   if(APERCU){fin("Aperçu du mail","Cette version est un essai : rien n'a été envoyé. Voici ce que contiendra le mail.",recap);return}
-  $("envoyer").disabled=true; $("message").textContent="";
+  $("envoyer").disabled=true; $("envoyer").textContent="Envoi en cours…"; $("message").textContent="";
+  const stop=new AbortController(), minuteur=setTimeout(()=>stop.abort(),60000);
   try{
     const corps={_subject:"REX conducteurs – "+$("nom").value.trim(),_template:"table",...Object.fromEntries(lignes())};
-    const a=await fetch(ENVOI_URL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(corps)});
+    const a=await fetch(ENVOI_URL,{method:"POST",signal:stop.signal,headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(corps)});
     const j=await a.json();
     if(!a.ok||String(j.success)!=="true") throw 0;
     try{localStorage.removeItem(CLE)}catch{}
     fin("Merci, c'est envoyé","Voici le récapitulatif de vos réponses.",recap); $("retour").hidden=true;
   }catch{$("message").textContent="L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez : vos réponses sont conservées."}
-  $("envoyer").disabled=false;
+  clearTimeout(minuteur); $("envoyer").disabled=false; $("envoyer").textContent="Envoyer mes réponses";
 };
 
 function demarrer(d){
