@@ -98,10 +98,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <script>
 {
 // ====== RÉGLAGES ======
-// Mail qui reçoit les réponses. Après activation de FormSubmit, le remplacer par le code (alias) fourni,
-// pour que l'adresse ne soit plus visible dans le code de la page.
-const DESTINATAIRE = "martin.prqs@gmail.com";
-const ENVOI_URL = "https://formsubmit.co/ajax/" + DESTINATAIRE;
+// Service qui transforme chaque réponse en mail (Web3Forms). La clé est publique : elle peut rester dans la page.
+// L'adresse qui reçoit les réponses se règle dans le compte Web3Forms, pas ici.
+const ENVOI_URL = "https://api.web3forms.com/submit";
+const ENVOI_CLE = "4fe2e556-e9d6-4fcf-9807-b3985c958014";
 // Dans Claude ou ouvert depuis un simple fichier, la page reste en aperçu : rien n'est envoyé.
 const APERCU = !!window.claude || !/^https?:$/.test(location.protocol) || /claude/.test(location.hostname);
 
@@ -192,7 +192,7 @@ $("envoyer").onclick=async()=>{
   $("envoyer").disabled=true; $("envoyer").textContent="Envoi en cours…"; $("message").textContent="";
   const stop=new AbortController(), minuteur=setTimeout(()=>stop.abort(),60000);
   try{
-    const corps={_subject:"REX conducteurs – "+$("nom").value.trim(),_template:"table",...Object.fromEntries(lignes())};
+    const corps={access_key:ENVOI_CLE,subject:"REX conducteurs – "+$("nom").value.trim(),from_name:"Questionnaire REX",...Object.fromEntries(lignes())};
     const a=await fetch(ENVOI_URL,{method:"POST",signal:stop.signal,headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(corps)});
     const j=await a.json();
     if(!a.ok||String(j.success)!=="true") throw 0;
